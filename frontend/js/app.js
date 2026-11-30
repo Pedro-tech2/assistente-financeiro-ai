@@ -181,7 +181,7 @@ function renderizarCronogramaDivida(result, data) {
     monthsLabel.textContent = "Meses para quitar:";
     monthsText.append(monthsLabel, ` ${exigirNumero(data, "meses_para_quitar")}`);
     const tableTitle = document.createElement("p");
-    tableTitle.textContent = "Saldo restante por mês";
+    tableTitle.textContent = "Saldo por mês";
     scheduleHeading.append(monthsText, tableTitle);
     result.append(scheduleHeading);
 
