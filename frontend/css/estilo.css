@@ -303,6 +303,36 @@ button[type="submit"] {
 }
 .cabecalho-cronograma strong {
     color: var(--cor-primaria);
+    font-weight: 700;
+}
+
+.campos-despesas {
+    margin-bottom: 0.75rem;
+}
+.linha-campo-despesa {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.linha-campo-despesa input[type="number"] {
+    max-width: 260px;
+}
+.botao-adicionar-despesa,
+.botao-remover-despesa {
+    border: 1px solid var(--cor-secundaria);
+    border-radius: 6px;
+    padding: 0.55rem 0.9rem;
+    background: #FFFFFF;
+    color: var(--cor-primaria);
+    font: inherit;
+    cursor: pointer;
+}
+.botao-adicionar-despesa {
+    display: inline-block;
+    margin: 0 0 0.75rem;
+}
+.botao-remover-despesa {
+    flex: 0 0 auto;
 }
 
 /* Chat */
@@ -460,6 +490,21 @@ input[type="number"]:user-invalid {
         align-items: flex-start;
         flex-direction: column;
         gap: 0.25rem;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+    .cabecalho-cronograma p {
+        width: 100%;
+    }
+    .linha-campo-despesa {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .linha-campo-despesa input[type="number"] {
+        max-width: none;
+    }
+    .botao-remover-despesa {
+        align-self: flex-start;
     }
     .chat-ia {
         position: static;
