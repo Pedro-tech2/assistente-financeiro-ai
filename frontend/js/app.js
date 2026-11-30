@@ -68,10 +68,15 @@ function montarPayload(form, path) {
             };
         case "/analise-despesas": {
             const fields = Array.from(form.querySelectorAll('input[name^="despesa-"]'));
-            if (fields.length === 0 || fields.some((field) => !Number.isFinite(field.valueAsNumber))) {
-                throw new Error("Preencha os valores das despesas.");
+            const despesas = fields
+                .map((field) => field.value.trim())
+                .filter((value) => value !== "")
+                .map((value) => Number(value))
+                .filter((value) => Number.isFinite(value) && value >= 0);
+            if (despesas.length === 0) {
+                throw new Error("Preencha pelo menos uma despesa válida.");
             }
-            return { despesas: fields.map((field) => field.valueAsNumber) };
+            return { despesas };
         }
         case "/chat": {
             const field = form.elements.namedItem("pergunta");
@@ -181,7 +186,9 @@ function renderizarCronogramaDivida(result, data) {
     monthsLabel.textContent = "Meses para quitar:";
     monthsText.append(monthsLabel, ` ${exigirNumero(data, "meses_para_quitar")}`);
     const tableTitle = document.createElement("p");
-    tableTitle.textContent = "Saldo por mês";
+    const tableTitleStrong = document.createElement("strong");
+    tableTitleStrong.textContent = "Saldo restante por mês";
+    tableTitle.append(tableTitleStrong);
     scheduleHeading.append(monthsText, tableTitle);
     result.append(scheduleHeading);
 
@@ -461,6 +468,80 @@ async function carregarHistorico() {
         emptyMessage.hidden = true;
         error.textContent = caught instanceof Error ? caught.message : "Não foi possível carregar o histórico.";
     }
+}
+
+function renumerarCamposDespesas(container) {
+    const campos = Array.from(container.querySelectorAll(".campo-despesa"));
+    campos.forEach((campo, index) => {
+        const numero = index + 1;
+        const id = `despesa-${numero}`;
+        const label = campo.querySelector("label");
+        const input = campo.querySelector("input");
+        const removeButton = campo.querySelector(".botao-remover-despesa");
+
+        if (label) {
+            label.htmlFor = id;
+            label.textContent = `Despesa ${numero}`;
+        }
+        if (input) {
+            input.id = id;
+            input.name = id;
+        }
+        if (removeButton) {
+            removeButton.setAttribute("aria-label", `Remover Despesa ${numero}`);
+        }
+    });
+}
+
+function adicionarCampoDespesa(container) {
+    const numero = container.querySelectorAll(".campo-despesa").length + 1;
+    const campo = document.createElement("div");
+    campo.className = "campo-despesa";
+
+    const label = document.createElement("label");
+    label.htmlFor = `despesa-${numero}`;
+    label.textContent = `Despesa ${numero}`;
+
+    const linha = document.createElement("div");
+    linha.className = "linha-campo-despesa";
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.id = `despesa-${numero}`;
+    input.name = `despesa-${numero}`;
+    input.step = "0.01";
+    input.min = "0";
+    input.placeholder = "0.00";
+    input.setAttribute("aria-describedby", "despesas-ajuda");
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "botao-remover-despesa";
+    removeButton.textContent = "Remover";
+    removeButton.setAttribute("aria-label", `Remover Despesa ${numero}`);
+
+    linha.append(input, removeButton);
+    campo.append(label, linha);
+    container.append(campo);
+    input.focus();
+}
+
+const camposDespesas = document.getElementById("campos-despesas");
+const botaoAdicionarDespesa = document.getElementById("adicionar-despesa");
+if (camposDespesas && botaoAdicionarDespesa) {
+    botaoAdicionarDespesa.addEventListener("click", () => {
+        adicionarCampoDespesa(camposDespesas);
+    });
+    camposDespesas.addEventListener("click", (event) => {
+        if (!(event.target instanceof HTMLButtonElement)) {
+            return;
+        }
+        const campo = event.target.closest(".campo-despesa");
+        if (campo && event.target.classList.contains("botao-remover-despesa")) {
+            campo.remove();
+            renumerarCamposDespesas(camposDespesas);
+        }
+    });
 }
 
 for (const form of document.querySelectorAll("form[data-api-path]")) {
